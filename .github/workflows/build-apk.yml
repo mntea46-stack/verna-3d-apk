@@ -1,4 +1,3 @@
-
 name: Build VernaMap
 on: [push, workflow_dispatch]
 jobs:
@@ -6,7 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o VernaMap.zip
+      - name: Unzip
+        run: |
+          ls -la
+          ZIP=$(find . -iname 'vernamap*.zip' -not -path './.git/*' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+          if [ -z "$ZIP" ]; then echo "VernaMap zip is not uploaded to this repository"; exit 1; fi
+          echo "Using $ZIP"
+          unzip -o "$ZIP"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
